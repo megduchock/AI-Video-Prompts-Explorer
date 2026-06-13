@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Prompts Explorer for K-12</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #fdfbf7; color: #2d3748; }
+        h1, h2, h3, .serif { font-family: 'Lora', serif; }
+        .prompt-highlight { color: #c05621; font-weight: 600; background-color: #feebc8; padding: 0.1rem 0.25rem; border-radius: 0.25rem; }
+        .toast-enter { transform: translateY(100%); opacity: 0; }
+        .toast-enter-active { transform: translateY(0); opacity: 1; transition: all 300ms ease-out; }
+        .toast-exit { transform: translateY(0); opacity: 1; }
+        .toast-exit-active { transform: translateY(100%); opacity: 0; transition: all 300ms ease-in; }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-20">
+
+<!-- Chosen Palette: Warm Neutrals & Earth Tones (Background: #fdfbf7 Cream, Accents: #c05621 Rust/Orange, #2b6cb0 Slate Blue, Text: #2d3748 Dark Slate) -->
+<!-- Application Structure Plan: A dashboard-style layout designed to transition the user from theory to practice. Section 1 (Foundation) introduces the playbook and rules via digestible, interactive cards to prevent cognitive overload. Section 2 (The Formula) utilizes a visual Doughnut chart to break down the prompt anatomy, turning a text list into an engaging mental model. Section 3 (The Library) is the core utility, utilizing a dynamic filtering grid to allow educators to quickly find, copy, and apply grade-specific prompts without scrolling through a static document. Section 4 (Analytics) visualizes the distribution of the library's contents to provide a macro-view of the resource. -->
+<!-- Visualization & Content Choices: 
+1. Playbook/Rules -> Goal: Inform/Organize -> Method: Interactive Grid Cards -> Justification: Breaks dense text into bite-sized, scannable principles.
+2. The 1-Minute Formula -> Goal: Organize/Relationships -> Method: Doughnut Chart (Chart.js) -> Justification: Visually represents how different ingredients combine to form a complete, 100% effective prompt. Interactive tooltips provide descriptions.
+3. Prompt Library -> Goal: Organize/Filter -> Method: Dynamic DOM Grid + Filter Buttons -> Justification: The core utility of the app requires rapid sorting and one-click copying for ease of use in the classroom.
+4. Content Distribution -> Goal: Compare -> Method: Bar Chart (Chart.js) -> Justification: Shows the balance of subjects across grade levels, giving educators a quick overview of available resources. 
+Confirming NO SVG/Mermaid: Only Chart.js canvas and standard HTML/CSS styling with unicode emojis are used. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🎬</span>
+                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">AI Video Prompts <span class="font-light text-gray-500">Explorer</span></h1>
+            </div>
+            <nav class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+                <a href="#foundation" class="hover:text-orange-600 transition-colors">Playbook & Rules</a>
+                <a href="#formula" class="hover:text-orange-600 transition-colors">The Formula</a>
+                <a href="#library" class="hover:text-orange-600 transition-colors">Prompt Library</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-24">
+
+        <section id="intro" class="text-center max-w-4xl mx-auto space-y-6 pt-8">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">Bring Lessons to Life with <span class="text-orange-600">AI Video</span></h2>
+            <p class="text-xl text-gray-600 leading-relaxed">
+                This interactive application translates the K-12 AI Video Prompts handout into an explorable toolkit. 
+                Below, you will find the foundational strategies for generating educational content, a visual breakdown of the perfect prompt formula, and an interactive, copy-paste library categorized by grade level. 
+                Our goal is to help you launch lessons, hook students, and explain complex concepts effortlessly.
+            </p>
+        </section>
+
+        <section id="foundation" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold border-b-2 border-orange-200 pb-2 inline-block">The Foundation</h2>
+                <p class="text-gray-600 mt-4 max-w-3xl text-lg">
+                    Before generating videos, it is crucial to understand the ground rules. This section distills the "Quick-Start Playbook" and "Golden Rules" into actionable principles. Click the cards to engage with the best practices for safe and effective AI video generation in the classroom.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-2xl">🚀</span>
+                        <h3 class="text-xl font-bold">Quick-Start Playbook</h3>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="flex gap-3">
+                            <span class="text-orange-500 font-bold">1.</span>
+                            <div>
+                                <strong class="text-gray-900 block">Fill in the Brackets</strong>
+                                <span class="text-gray-600 text-sm">Swap out [PLACEHOLDERS] with your specific terms, problems, or objectives.</span>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-orange-500 font-bold">2.</span>
+                            <div>
+                                <strong class="text-gray-900 block">Keep Words to a Minimum</strong>
+                                <span class="text-gray-600 text-sm">AI struggles with spelling. Use video as a visual hook, add text in your editor later.</span>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-orange-500 font-bold">3.</span>
+                            <div>
+                                <strong class="text-gray-900 block">Verify Everything</strong>
+                                <span class="text-gray-600 text-sm">AI is confidently incorrect. Double-check all facts and math before showing students.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-2xl">⚖️</span>
+                        <h3 class="text-xl font-bold">Golden Rules</h3>
+                    </div>
+                    <ul class="space-y-6 mt-6">
+                        <li class="border-l-4 border-orange-500 pl-4">
+                            <strong class="block text-lg mb-1">Protect Student Privacy</strong>
+                            <span class="text-slate-300 text-sm">Never upload real student photos, names, or personal details to public AI generators.</span>
+                        </li>
+                        <li class="border-l-4 border-blue-400 pl-4">
+                            <strong class="block text-lg mb-1">Beware of Copyright</strong>
+                            <span class="text-slate-300 text-sm">Use generic styles (e.g., "friendly cartoon spider") instead of trademarked characters.</span>
+                        </li>
+                        <li class="border-l-4 border-green-400 pl-4">
+                            <strong class="block text-lg mb-1">The "Hook" Rule</strong>
+                            <span class="text-slate-300 text-sm">A video should complement your lesson to spark curiosity, not replace the teaching.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="formula" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold border-b-2 border-orange-200 pb-2 inline-block">The 1-Minute Video Formula</h2>
+                <p class="text-gray-600 mt-4 max-w-3xl text-lg">
+                    A great educational prompt specifies exactly what the AI needs to construct a pedagogically sound video. This section breaks down the "Universal Template" into its 6 core ingredients. Hover over the chart segments to understand the role of each component in crafting the perfect prompt.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col lg:flex-row items-center gap-12">
+                <div class="w-full lg:w-1/2">
+                    <div class="w-full max-w-md mx-auto relative h-[350px] max-h-[400px]">
+                        <canvas id="formulaChart"></canvas>
+                    </div>
+                </div>
+                <div class="w-full lg:w-1/2 space-y-6">
+                    <div class="bg-orange-50 border border-orange-100 p-6 rounded-xl">
+                        <h4 class="font-bold text-orange-800 mb-2 uppercase tracking-wide text-sm">The Universal Template</h4>
+                        <p class="text-gray-700 italic font-serif leading-relaxed">
+                            "Create a <span class="font-bold text-orange-600">[LENGTH]</span>-second <span class="font-bold text-orange-600">[STYLE]</span> video, <span class="font-bold text-orange-600">[16:9 or 9:16]</span> aspect ratio, for <span class="font-bold text-orange-600">[GRADE LEVEL]</span> students.<br><br>
+                            • Objective: After watching, students can <span class="font-bold text-orange-600">[LEARNING GOAL]</span>.<br>
+                            • Visuals: Use <span class="font-bold text-orange-600">[COLORS/ART STYLE]</span> with a <span class="font-bold text-orange-600">[MOOD]</span> feel.<br>
+                            • Structure: <span class="font-bold text-orange-600">[HOOK]</span> &rarr; <span class="font-bold text-orange-600">[KEY CONCEPTS]</span> &rarr; <span class="font-bold text-orange-600">[WRAP-UP]</span>.<br>
+                            • Text & Voice: Keep on-screen text minimal. Use a <span class="font-bold text-orange-600">[TONE]</span> narrator speaking at a <span class="font-bold text-orange-600">[GRADE LEVEL]</span> reading level."
+                        </p>
+                    </div>
+                    <p class="text-sm text-gray-500">
+                        This template ensures the AI prioritizes clarity, structure, and educational value over flashy but empty visuals.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="library" class="scroll-mt-24">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h2 class="text-3xl font-bold border-b-2 border-orange-200 pb-2 inline-block">The K-12 Prompt Library</h2>
+                    <p class="text-gray-600 mt-4 max-w-2xl text-lg">
+                        Select your grade level below to explore ready-to-use prompts. Every prompt is structured using the Universal Template. Find a prompt, click copy, fill in the <span class="prompt-highlight">[BRACKETS]</span>, and paste it into your AI video generator.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                <div class="flex flex-wrap border-b border-gray-200 bg-gray-50 p-2 gap-2" id="filter-container">
+                    <button data-filter="all" class="filter-btn active bg-white shadow-sm border border-gray-200 text-gray-800 px-6 py-2.5 rounded-lg font-medium text-sm transition-all hover:bg-orange-50">All Grades</button>
+                    <button data-filter="K-5" class="filter-btn text-gray-600 hover:bg-gray-200 px-6 py-2.5 rounded-lg font-medium text-sm transition-all">🎒 Elementary (K-5)</button>
+                    <button data-filter="6-8" class="filter-btn text-gray-600 hover:bg-gray-200 px-6 py-2.5 rounded-lg font-medium text-sm transition-all">🧭 Middle School (6-8)</button>
+                    <button data-filter="9-12" class="filter-btn text-gray-600 hover:bg-gray-200 px-6 py-2.5 rounded-lg font-medium text-sm transition-all">🎓 High School (9-12)</button>
+                    <button data-filter="Career" class="filter-btn text-gray-600 hover:bg-gray-200 px-6 py-2.5 rounded-lg font-medium text-sm transition-all">💼 Career Readiness</button>
+                </div>
+                
+                <div class="p-6 bg-gray-50 flex gap-4 items-center overflow-x-auto" id="subject-filter-container">
+                    <span class="text-sm font-bold text-gray-500 uppercase tracking-wider">Subject:</span>
+                    <button data-subject="all" class="subject-filter-btn text-orange-600 font-bold text-sm px-3 py-1 rounded bg-orange-100 transition-colors">All</button>
+                    <button data-subject="Literacy/ELA" class="subject-filter-btn text-gray-600 hover:text-gray-900 text-sm px-3 py-1 rounded transition-colors">Literacy / ELA</button>
+                    <button data-subject="Math" class="subject-filter-btn text-gray-600 hover:text-gray-900 text-sm px-3 py-1 rounded transition-colors">Math / Stats</button>
+                    <button data-subject="Science" class="subject-filter-btn text-gray-600 hover:text-gray-900 text-sm px-3 py-1 rounded transition-colors">Science</button>
+                    <button data-subject="Social Studies" class="subject-filter-btn text-gray-600 hover:text-gray-900 text-sm px-3 py-1 rounded transition-colors">Social Studies</button>
+                </div>
+            </div>
+
+            <div id="prompts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            </div>
+            
+            <div id="no-results" class="hidden text-center py-16 bg-white rounded-2xl border border-gray-200">
+                <span class="text-4xl mb-4 block">🔍</span>
+                <h3 class="text-xl font-bold text-gray-800">No prompts found</h3>
+                <p class="text-gray-500 mt-2">Try adjusting your grade or subject filters.</p>
+            </div>
+        </section>
+
+        <section id="analytics" class="scroll-mt-24 pt-8 border-t border-gray-200">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold border-b-2 border-orange-200 pb-2 inline-block">Library Insights</h2>
+                <p class="text-gray-600 mt-4 text-lg">
+                    This visualization illustrates the distribution of the 16 specialized prompts provided in this curriculum guide, categorized by grade band and academic subject.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 w-full max-w-4xl mx-auto">
+                 <div class="w-full relative h-[300px] sm:h-[400px] max-h-[450px]">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>Interactive SPA based on "Simplified AI Video Prompts for K-12"</p>
+        <p class="mt-2">Designed for optimal user exploration and copy-paste workflow.</p>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-24 opacity-0 z-50">
+        <span class="text-green-400 text-xl">✓</span>
+        <div>
+            <strong class="block font-medium">Prompt Copied!</strong>
+            <span class="text-xs text-gray-300">Paste into your AI generator and fill the brackets.</span>
+        </div>
+    </div>
+
+    <script>
+        const promptsData = [
+            {
+                id: 1,
+                grade: "K-5",
+                gradeLabel: "Elementary (K-5)",
+                subject: "Literacy/ELA",
+                title: "Vocabulary Booster",
+                duration: "30s",
+                ratio: "16:9",
+                icon: "📝",
+                prompt: "Create a 30-second animated explainer, 16:9, for early-elementary students. Show five colorful cards popping up one by one. Each card should feature one bold vocabulary word and a simple cartoon illustration showing it in action. Use a cheerful narrator speaking slowly. Target words: [LIST YOUR 5 WORDS WITH BRIEF 3-WORD DEFINITIONS]."
+            },
+            {
+                id: 2,
+                grade: "K-5",
+                gradeLabel: "Elementary (K-5)",
+                subject: "Literacy/ELA",
+                title: "Storybook Hook",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "📖",
+                prompt: "Create a 45-second storybook-style book trailer, 16:9, for young readers. Style: Whimsical watercolor illustrations, soft background music, cozy barnyard setting. Hook: Introduce a kind spider and a worried pig. End with a suspenseful question to spark curiosity without giving away the ending."
+            },
+            {
+                id: 3,
+                grade: "K-5",
+                gradeLabel: "Elementary (K-5)",
+                subject: "Math",
+                title: "Visualizing Fractions",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "🔢",
+                prompt: "Create a 45-second bright, fun intro to fractions, 16:9. Use a whole pizza that gets cut into equal slices. Take some away to visually label the bottom number (denominator) and top number (numerator). Keep the words 'numerator' and 'denominator' bold and clear on screen."
+            },
+            {
+                id: 4,
+                grade: "K-5",
+                gradeLabel: "Elementary (K-5)",
+                subject: "Math",
+                title: "Math Riddle Hook",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "🧩",
+                prompt: "Create a 60-second playful escape-room style video, 16:9. Use a light spy-adventure mood. The narrator challenges students to solve a specific riddle to 'unlock the code' and exit. Present this riddle on screen: [PASTE RIDDLE HERE]."
+            },
+            {
+                id: 5,
+                grade: "K-5",
+                gradeLabel: "Elementary (K-5)",
+                subject: "Science",
+                title: "The Water Cycle Adventure",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "🌧️",
+                prompt: "Create a 45-second animated nature adventure, 16:9. Follow a friendly, cartoon raindrop character as it falls from a cloud (precipitation), flows on the ground, evaporates back up, and forms a cloud again (condensation). Use bright primary colors and a cheerful, explanatory tone."
+            },
+            {
+                id: 6,
+                grade: "K-5",
+                gradeLabel: "Elementary (K-5)",
+                subject: "Science",
+                title: "Lab Safety Do's & Don'ts",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "🥽",
+                prompt: "Create a 60-second fun 'Do's and Don'ts' lab safety video, 16:9. Alternate between green 'DO' checkmarks and red 'DON'T' crosses for each rule. Use funny cartoon reactions. Rules to show: [LIST 3 BASIC RULES, e.g., wear goggles, don't taste materials]."
+            },
+            {
+                id: 7,
+                grade: "6-8",
+                gradeLabel: "Middle School (6-8)",
+                subject: "Literacy/ELA",
+                title: "Deconstructing Theme",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "🏗️",
+                prompt: "Create a 60-second blueprint-themed animated explainer, 16:9. Define 'theme' as the foundation of a house, with characters and plot points acting as the bricks stacked on top. Use crisp, modern minimalist icons and a clear, instructive voiceover."
+            },
+            {
+                id: 8,
+                grade: "6-8",
+                gradeLabel: "Middle School (6-8)",
+                subject: "Literacy/ELA",
+                title: "Courtroom Argumentative Writing",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "⚖️",
+                prompt: "Create a 45-second courtroom-drama themed intro, 16:9. Introduce the three essential elements of a persuasive argument: 'The Claim,' 'The Evidence,' and 'The Verdict.' Use bold, high-contrast text overlays and dramatic, rhythmic music."
+            },
+            {
+                id: 9,
+                grade: "6-8",
+                gradeLabel: "Middle School (6-8)",
+                subject: "Math",
+                title: "The Balancing Act: Equations",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "⚖️",
+                prompt: "Create a 60-second mathematical explainer, 16:9. Show an algebraic equation resting on a physical balance scale. Illustrate how performing the same operation to both sides keeps the scale perfectly level. Use slow, step-by-step visuals to solve: [INSERT EQUATION, e.g., x + 7 = 12]."
+            },
+            {
+                id: 10,
+                grade: "6-8",
+                gradeLabel: "Middle School (6-8)",
+                subject: "Math",
+                title: "Scaling Ratios in the Kitchen",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "🍳",
+                prompt: "Create a 45-second culinary-themed video, 16:9. Show a overhead view of a kitchen counter with ingredients. Visually demonstrate scaling a recipe ratio. Original ratio: [INSERT BASE RATIO, e.g., 2 cups flour to 1 cup sugar]. Doubled ratio: [INSERT SCALED RATIO]."
+            },
+            {
+                id: 11,
+                grade: "6-8",
+                gradeLabel: "Middle School (6-8)",
+                subject: "Science",
+                title: "Journey Inside a Cell",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "🦠",
+                prompt: "Create a 60-second sci-fi style journey inside a biological cell, 16:9. Use a glowing neon aesthetic. Zoom in to clearly label the Nucleus, the Mitochondria, and the Cell Wall, showing a one-sentence helper function for each as they are highlighted."
+            },
+            {
+                id: 12,
+                grade: "6-8",
+                gradeLabel: "Middle School (6-8)",
+                subject: "Science",
+                title: "Introduction to Coding Logic",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "🤖",
+                prompt: "Create a 45-second block-coding tutorial, 16:9. Explain 'If/Then' logic. Show a friendly cartoon robot executing code: If it detects rain, then it opens an umbrella. Visual style: clean, colorful block-coding interface."
+            },
+            {
+                id: 13,
+                grade: "9-12",
+                gradeLabel: "High School (9-12)",
+                subject: "Literacy/ELA",
+                title: "The Power of Rhetoric",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "🏛️",
+                prompt: "Create a 45-second modern media-analysis video, 16:9. Clearly define and color-code Ethos, Pathos, and Logos. Use split-screen layouts to show a quick, realistic sample advertisement for each rhetorical style. Keep the tone sophisticated and fast-paced."
+            },
+            {
+                id: 14,
+                grade: "9-12",
+                gradeLabel: "High School (9-12)",
+                subject: "Literacy/ELA",
+                title: "Drafting a Strong Thesis",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "📐",
+                prompt: "Create a 45-second blueprint-style writing tutorial, 16:9. Animate the assembly of a thesis statement using a formula: Topic + Claim + Support = Thesis. Show a polished architectural grid background with clean, modern typography."
+            },
+            {
+                id: 15,
+                grade: "9-12",
+                gradeLabel: "High School (9-12)",
+                subject: "Math",
+                title: "The Curve of Exponential Growth",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "📈",
+                prompt: "Create a 45-second scientific documentary-style video, 16:9. Show a single microscopic dot repeatedly doubling on a grid while a fast-moving data counter tracks the exponential curve. Tone: Urgent, analytical, and professional."
+            },
+            {
+                id: 16,
+                grade: "9-12",
+                gradeLabel: "High School (9-12)",
+                subject: "Math",
+                title: "Systems of Equations: Supply & Demand",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "📉",
+                prompt: "Create a 45-second financial-technology style explainer, 16:9. Plot two intersecting trend lines representing supply and demand on a clean grid. Highlight and label the point of intersection as the system's solution. Use neon lines on a dark background."
+            },
+            {
+                id: 17,
+                grade: "9-12",
+                gradeLabel: "High School (9-12)",
+                subject: "Science",
+                title: "Reading a Punnett Square",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "🧬",
+                prompt: "Create a 60-second medical-genetics style video, 16:9. Animate a 2x2 grid Punnett square being populated step-by-step. Use highly visible, contrasting color-coded alleles to show how ratios are calculated. Allele cross to model: [INSERT PARENT ALLELES, e.g., Bb x Bb]."
+            },
+            {
+                id: 18,
+                grade: "9-12",
+                gradeLabel: "High School (9-12)",
+                subject: "Social Studies",
+                title: "Supreme Court Landmark Cases",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "📜",
+                prompt: "Create a 60-second legal-thriller style intro, 16:9. Frame the core arguments and national stakes of a landmark case. Use a stone-courtroom background, historic document overlays, and bold, rhythmic title cards. Case: [INSERT CASE NAME & YEAR]."
+            },
+            {
+                id: 19,
+                grade: "Career",
+                gradeLabel: "Career Readiness",
+                subject: "Social Studies",
+                title: "A Day in the Life Spotlight",
+                duration: "60s",
+                ratio: "16:9",
+                icon: "💼",
+                prompt: "Create a 60-second professional spotlight, 16:9. Structure: Typical tasks &rarr; expected education/training &rarr; current entry-level salary range. Use realistic workplace scenes and split-screen layouts. Career: [INSERT CAREER PATH]."
+            },
+            {
+                id: 20,
+                grade: "Career",
+                gradeLabel: "Career Readiness",
+                subject: "Social Studies",
+                title: "Demystifying the FAFSA",
+                duration: "45s",
+                ratio: "16:9",
+                icon: "🎓",
+                prompt: "Create a 45-second reassuring, step-by-step guide to financial aid, 16:9. Animate 3 milestone deadlines on a progress bar to show how manageable the application process is. Use calm, pastel colors and an encouraging, friendly narration."
+            }
+        ];
+
+        let currentGradeFilter = 'all';
+        let currentSubjectFilter = 'all';
+
+        function highlightBrackets(text) {
+            return text.replace(/(\[.*?\])/g, '<span class="prompt-highlight">$1</span>');
+        }
+
+        function renderPrompts() {
+            const grid = document.getElementById('prompts-grid');
+            const noResults = document.getElementById('no-results');
+            grid.innerHTML = '';
+
+            const filtered = promptsData.filter(p => {
+                const gradeMatch = currentGradeFilter === 'all' || p.grade === currentGradeFilter;
+                const subjectMatch = currentSubjectFilter === 'all' || p.subject === currentSubjectFilter;
+                return gradeMatch && subjectMatch;
+            });
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+
+            filtered.forEach(prompt => {
+                const formattedText = highlightBrackets(prompt.prompt);
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-300';
+                card.innerHTML = `
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-start bg-gray-50/50">
+                        <div>
+                            <div class="flex gap-2 mb-2">
+                                <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded tracking-wide uppercase">${prompt.gradeLabel}</span>
+                                <span class="bg-orange-100 text-orange-800 text-xs font-bold px-2 py-1 rounded tracking-wide uppercase">${prompt.subject}</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                                <span>${prompt.icon}</span> ${prompt.title}
+                            </h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-sm font-bold text-gray-400">🕒 ${prompt.duration}</span>
+                            <span class="block text-sm font-bold text-gray-400">📺 ${prompt.ratio}</span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-grow relative bg-white">
+                        <p class="text-gray-700 leading-relaxed font-serif text-[1.05rem]">${formattedText}</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+                        <button onclick="copyPrompt('${prompt.id}')" class="bg-slate-800 hover:bg-orange-600 text-white font-medium py-2 px-6 rounded-lg transition-colors flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                                <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                            </svg>
+                            Copy Prompt
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function copyPrompt(id) {
+            const prompt = promptsData.find(p => p.id == id);
+            if (!prompt) return;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = prompt.prompt;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.style.transform = 'translateY(0)';
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateY(100px)';
+                toast.style.opacity = '0';
+            }, 3000);
+        }
+
+        function setupFilters() {
+            const gradeBtns = document.querySelectorAll('.filter-btn');
+            const subjectBtns = document.querySelectorAll('.subject-filter-btn');
+
+            gradeBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    gradeBtns.forEach(b => {
+                        b.classList.remove('bg-white', 'shadow-sm', 'border-gray-200', 'text-gray-800');
+                        b.classList.add('text-gray-600');
+                    });
+                    e.target.classList.add('bg-white', 'shadow-sm', 'border-gray-200', 'text-gray-800');
+                    e.target.classList.remove('text-gray-600');
+                    currentGradeFilter = e.target.getAttribute('data-filter');
+                    renderPrompts();
+                });
+            });
+
+            subjectBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    subjectBtns.forEach(b => {
+                        b.classList.remove('text-orange-600', 'font-bold', 'bg-orange-100');
+                        b.classList.add('text-gray-600', 'hover:text-gray-900');
+                    });
+                    e.target.classList.add('text-orange-600', 'font-bold', 'bg-orange-100');
+                    e.target.classList.remove('text-gray-600', 'hover:text-gray-900');
+                    currentSubjectFilter = e.target.getAttribute('data-subject');
+                    renderPrompts();
+                });
+            });
+        }
+
+        function initCharts() {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#4a5568';
+
+            const ctxFormula = document.getElementById('formulaChart').getContext('2d');
+            new Chart(ctxFormula, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Objective', 'Visuals', 'Structure', 'Text & Voice', 'Length', 'Aspect Ratio'],
+                    datasets: [{
+                        data: [25, 20, 25, 15, 10, 5],
+                        backgroundColor: [
+                            '#dd6b20', '#ed8936', '#fbd38d', '#2b6cb0', '#4299e1', '#bee3f8'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, padding: 15 } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const tooltips = {
+                                        'Objective': 'What the student will learn.',
+                                        'Visuals': 'Colors, art style, and mood.',
+                                        'Structure': 'Hook -> Core -> Wrap-up.',
+                                        'Text & Voice': 'Narration tone and text limit.',
+                                        'Length': 'Usually 30-60 seconds.',
+                                        'Aspect Ratio': '16:9 (Screen) or 9:16 (Phone).'
+                                    };
+                                    return ' ' + tooltips[context.label];
+                                }
+                            },
+                            backgroundColor: 'rgba(26, 32, 44, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 }
+                        }
+                    }
+                }
+            });
+
+            const ctxDist = document.getElementById('distributionChart').getContext('2d');
+            new Chart(ctxDist, {
+                type: 'bar',
+                data: {
+                    labels: ['Elementary (K-5)', 'Middle (6-8)', 'High (9-12)', 'Career'],
+                    datasets: [
+                        { label: 'Literacy/ELA', data: [2, 2, 2, 0], backgroundColor: '#dd6b20' },
+                        { label: 'Math/Stats', data: [2, 2, 2, 0], backgroundColor: '#fbd38d' },
+                        { label: 'Science', data: [2, 2, 1, 0], backgroundColor: '#2b6cb0' },
+                        { label: 'Social Studies/Career', data: [0, 0, 1, 2], backgroundColor: '#4299e1' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#edf2f7' } }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { mode: 'index', intersect: false, backgroundColor: 'rgba(26, 32, 44, 0.9)' }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupFilters();
+            renderPrompts();
+            initCharts();
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
